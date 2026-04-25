@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{% if query %}Search: {{ query }}{% else %}Browse Books{% endif %} — Bookshelf{% endblock %}
+
+{% block content %}
+<div class="search-page">
+  <div class="search-header">
+    <h1 class="page-title">
+      {% if query %}<em>"{{ query }}"</em> — {{ results|length }} result{{ 's' if results|length != 1 }}
+      {% elif genre_filter %}{{ genre_filter }}
+      {% else %}Browse All Books{% endif %}
+    </h1>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-bar">
+    <form method="get" class="filter-form">
+      <input type="hidden" name="q" value="{{ query }}" />
+      <div class="filter-group">
+        <label>Genre</label>
+        <select name="genre" onchange="this.form.submit()">
+          <option value="">All Genres</option>
+          {% for g in genres %}
+          <option value="{{ g }}" {{ 'selected' if genre_filter == g }}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Sort by</label>
+        <select name="sort" onchange="this.form.submit()">
+          <option value="rating"  {{ 'selected' if sort == 'rating' }}>Rating</option>
+          <option value="year"    {{ 'selected' if sort == 'year' }}>Newest</option>
+          <option value="title"   {{ 'selected' if sort == 'title' }}>A–Z</option>
+        </select>
+      </div>
+    </form>
+
+    <div class="genre-pills">
+      <a href="{{ url_for('search', q=query) }}"
+         class="genre-pill {{ 'active' if not genre_filter }}">All</a>
+      {% for g in genres %}
+      <a href="{{ url_for('search', q=query, genre=g) }}"
+         class="genre-pill {{ 'active' if genre_filter == g }}">{{ g }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if results %}
+  <div class="book-grid book-grid-lg">
+    {% for book in results %}
+    {% include "partials/book_card.html" %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-icon">🔍</p>
+    <h2>No books found</h2>
+    <p>Try a different keyword or browse by genre below.</p>
+    <div class="empty-genres">
+      {% for g in genres %}
+      <a href="{{ url_for('genre_page', genre_name=g) }}" class="genre-chip">{{ g }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

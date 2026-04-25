@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — Bookshelf{% endblock %}
+
+{% block content %}
+<div class="book-page">
+
+  <!-- HERO -->
+  <div class="book-hero" style="--cover-color: {{ book.cover_color }}">
+    <div class="book-hero-bg"></div>
+    <div class="book-hero-inner">
+
+      <!-- COVER -->
+      <div class="bh-cover" style="background: {{ book.cover_color }}">
+        <img src="{{ book.cover_url }}" alt="{{ book.title }}" class="bh-cover-img" onerror="this.style.display='none'" />
+        <div class="bh-cover-inner">
+          <p class="bh-cover-title">{{ book.title }}</p>
+          <p class="bh-cover-author">{{ book.author }}</p>
+        </div>
+      </div>
+
+      <!-- INFO -->
+      <div class="bh-info">
+        <span class="bh-genre">{{ book.genre }}</span>
+        <h1 class="bh-title">{{ book.title }}</h1>
+        <p class="bh-author">by <strong>{{ book.author }}</strong></p>
+
+        <div class="bh-rating">
+          <div class="bh-stars">
+            {% for i in range(1,6) %}
+            <span class="{{ 'star-on' if i <= book.rating|int else ('star-half' if (book.rating - book.rating|int) >= 0.5 and i == book.rating|int + 1 else 'star-off') }}">★</span>
+            {% endfor %}
+          </div>
+          <span class="bh-rating-num">{{ book.rating }}</span>
+          {% if avg_rating %}
+          <span class="bh-community-rating">· Community {{ avg_rating|round(1) }} ({{ reviews|length }} review{{ 's' if reviews|length != 1 }})</span>
+          {% endif %}
+        </div>
+
+        <div class="bh-meta">
+          <span>📅 {{ book.year }}</span>
+          <span>📄 {{ book.pages }} pages</span>
+        </div>
+
+        <p class="bh-desc">{{ book.description }}</p>
+
+        <!-- ACTIONS -->
+        <div class="bh-actions">
+          {% if user %}
+            <button class="btn-read-later {{ 'active' if in_read_later }}"
+                    data-book-id="{{ book.id }}"
+                    id="rl-btn-{{ book.id }}">
+              <span class="rl-icon">{% if in_read_later %}🔖{% else %}+ {% endif %}</span>
+              <span class="rl-text">{% if in_read_later %}Saved{% else %}Read Later{% endif %}</span>
+            </button>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn-secondary">+ Read Later</a>
+          {% endif %}
+
+          <a href="{{ url_for('genre_page', genre_name=book.genre) }}" class="btn-secondary">
+            More {{ book.genre }} →
+          </a>
+        </div>
+
+        <!-- READING STATUS -->
+        {% if user %}
+        <div class="reading-status-panel">
+          <p class="panel-label">Your Reading Status</p>
+          <form method="post" action="{{ url_for('update_status', book_id=book.id) }}" class="status-form">
+            <div class="status-options">
+              {% set cur = reading_status.status if reading_status else 'none' %}
+              <label class="status-opt {{ 'chosen' if cur == 'want_to_read' }}">
+                <input type="radio" name="status" value="want_to_read" {{ 'checked' if cur == 'want_to_read' }} />
+                📌 Want to Read
+              </label>
+              <label class="status-opt {{ 'chosen' if cur == 'reading' }}">
+                <input type="radio" name="status" value="reading" {{ 'checked' if cur == 'reading' }} />
+                📖 Reading
+              </label>
+              <label class="status-opt {{ 'chosen' if cur == 'finished' }}">
+                <input type="radio" name="status" value="finished" {{ 'checked' if cur == 'finished' }} />
+                ✅ Finished
+              </label>
+            </div>
+
+            {% if reading_status and reading_status.status == 'reading' %}
+            <div class="progress-wrap">
+              <label>Progress: <span id="prog-val">{{ reading_status.progress }}</span>%</label>
+              <input type="range" name="progress" min="0" max="100"
+                     value="{{ reading_status.progress }}"
+                     oninput="document.getElementById('prog-val').textContent=this.value" />
+              <div class="progress-bar"><div class="progress-fill" style="width:{{ reading_status.progress }}%"></div></div>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn-sm btn-primary">Save Status</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEWS -->
+  <div class="book-lower">
+
+    <!-- WRITE A REVIEW -->
+    <div class="review-section">
+      <h2 class="section-h2">Reviews</h2>
+
+      {% if user %}
+      <div class="write-review">
+        <h3>{{ 'Update Your Review' if user_review else 'Write a Review' }}</h3>
+        <form method="post" action="{{ url_for('add_review', book_id=book.id) }}" class="review-form">
+          <div class="star-picker" id="star-picker">
+            {% for i in range(1, 6) %}
+            <input type="radio" name="rating" id="r{{ i }}" value="{{ i }}"
+                   {{ 'checked' if user_review and user_review.rating == i }} required />
+            <label for="r{{ i }}" title="{{ i }} star{{ 's' if i > 1 }}">★</label>
+            {% endfor %}
+          </div>
+          <textarea name="body" rows="4" placeholder="Share your thoughts… (optional)">{{ user_review.body if user_review }}</textarea>
+          <div class="review-btns">
+            <button type="submit" class="btn-primary">
+              {{ 'Update Review' if user_review else 'Post Review' }}
+            </button>
+            {% if user_review %}
+            <form method="post" action="{{ url_for('delete_review', book_id=book.id) }}" style="display:inline">
+              <button type="submit" class="btn-danger">Delete</button>
+            </form>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+      {% else %}
+      <div class="login-prompt">
+        <a href="{{ url_for('login') }}" class="btn-primary">Log in to write a review</a>
+      </div>
+      {% endif %}
+
+      <!-- REVIEW LIST -->
+      {% if reviews %}
+      <div class="review-list">
+        {% for rev in reviews %}
+        <div class="review-item">
+          <div class="rev-header">
+            <div class="rev-avatar">{{ rev.username[0].upper() }}</div>
+            <div class="rev-meta">
+              <span class="rev-user">{{ rev.username }}</span>
+              <span class="rev-date">{{ rev.created_at[:10] }}</span>
+            </div>
+            <div class="rev-stars">
+              {% for i in range(1,6) %}
+              <span class="{{ 'star-on' if i <= rev.rating else 'star-off' }}">★</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% if rev.body %}
+          <p class="rev-body">{{ rev.body }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-reviews">No reviews yet. Be the first!</p>
+      {% endif %}
+    </div>
+
+    <!-- RECOMMENDATIONS -->
+    {% if recs %}
+    <div class="recs-section">
+      <h2 class="section-h2">
+        Because You Viewed <em>{{ book.title }}</em>
+      </h2>
+      <p class="recs-sub">ML-powered picks from the same genre & rating range</p>
+      <div class="book-grid">
+        {% for book in recs %}
+        {% include "partials/book_card.html" %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

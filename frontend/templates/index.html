@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Bookshelf — Discover Your Next Read{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-spotlight"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">AI-Powered Book Discovery</p>
+    <h1 class="hero-title">Find Your<br><em>Next Obsession</em></h1>
+    <p class="hero-sub">Search any book, get intelligent recommendations based on genre & rating. Track what you've read, save what you want to.</p>
+    <form class="hero-search" action="{{ url_for('search') }}" method="get">
+      <input type="text" name="q" placeholder="Try "Atomic Habits", "Dune", "Gone Girl"…" />
+      <button type="submit" class="btn-primary">Search</button>
+    </form>
+    <div class="hero-genres">
+      {% for g in genres %}
+        <a href="{{ url_for('genre_page', genre_name=g) }}" class="genre-chip">{{ g }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="book-stack">
+      {% for book in trending[:5] %}
+      <a href="{{ url_for('book_detail', book_id=book.id) }}" class="stack-book"
+         style="background:{{ book.cover_color }}; --i: {{ loop.index0 }}">
+        <img class="stack-cover" src="{{ book.cover_url }}" alt="{{ book.title }} cover"
+             onerror="this.style.display='none'" />
+        <span class="stack-title">{{ book.title }}</span>
+        <span class="stack-author">{{ book.author }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- PERSONALIZED PICKS (if logged in) -->
+{% if personal %}
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Picked For You</h2>
+    <p class="section-sub">Based on your reading history</p>
+  </div>
+  <div class="book-grid">
+    {% for book in personal %}
+    {% include "partials/book_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- TRENDING -->
+<section class="section section-dark">
+  <div class="section-header">
+    <h2 class="section-title">Trending Now</h2>
+    <p class="section-sub">Highest rated across all genres</p>
+  </div>
+  <div class="trending-row">
+    {% for book in trending %}
+    <a href="{{ url_for('book_detail', book_id=book.id) }}" class="trending-card">
+      <div class="tc-cover" style="background:{{ book.cover_color }}">
+        <img src="{{ book.cover_url }}" alt="{{ book.title }} cover" onerror="this.style.display='none'" />
+        <span class="tc-rank">#{{ loop.index }}</span>
+      </div>
+      <div class="tc-info">
+        <p class="tc-title">{{ book.title }}</p>
+        <p class="tc-author">{{ book.author }}</p>
+        <div class="tc-rating">
+          <span class="stars">{{ "★" * (book.rating|int) }}{{ "☆" * (5 - book.rating|int) }}</span>
+          <span class="rating-num">{{ book.rating }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- BROWSE BY GENRE -->
+{% for genre, books in featured.items() %}
+<section class="section {% if loop.index is even %}section-alt{% endif %}">
+  <div class="section-header">
+    <h2 class="section-title">{{ genre }}</h2>
+    <a href="{{ url_for('genre_page', genre_name=genre) }}" class="see-all">See all →</a>
+  </div>
+  <div class="book-grid">
+    {% for book in books %}
+    {% include "partials/book_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% endblock %}

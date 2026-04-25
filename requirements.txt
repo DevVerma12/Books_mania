@@ -1,0 +1,12 @@
+Flask==3.0.3
+Werkzeug==3.1.5
+Jinja2==3.1.6
+click==8.3.1
+itsdangerous==2.2.0
+MarkupSafe==3.0.3
+scikit-learn==1.8.0
+numpy==2.3.5
+scipy==1.17.1
+joblib==1.5.3
+threadpoolctl==3.6.0
+gunicorn==21.2.0

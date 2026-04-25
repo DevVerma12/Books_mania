@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — Bookshelf{% endblock %}
+{% block content %}
+
+<div class="su-page">
+
+  <!-- ── LEFT — BRANDING + 3D BOOKS ── -->
+  <div class="su-left">
+    <a href="{{ url_for('index') }}" class="su-back">← Back</a>
+    <div class="su-left-inner">
+
+      <div class="su-brand">
+        <span class="su-brand-icon">📚</span>
+        <span class="su-brand-name">Bookshelf</span>
+      </div>
+
+      <p class="su-tagline">Your personal library,<br><em>beautifully organised.</em></p>
+      <p class="su-sub">Discover books, track your reading, and get AI-powered recommendations tailored just for you.</p>
+
+      <!-- 3D HOVERABLE BOOKS -->
+      <div class="su-books-stage">
+        {% set hero_books = books_showcase[:3] %}
+        {% for book in hero_books %}
+        <div class="su-book" style="--book-color: {{ book.cover_color }}; --book-i: {{ loop.index0 }}">
+          <div class="su-book-inner">
+            <img src="{{ book.cover_url }}" alt="{{ book.title }}"
+                 onerror="this.style.display='none'" />
+            <div class="su-book-spine"></div>
+          </div>
+          <div class="su-book-shadow"></div>
+          <p class="su-book-label">{{ book.title }}</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <p class="su-hint">✦ Hover over the books</p>
+
+      <!-- BOTTOM STATS -->
+      <div class="su-left-stats">
+        <div class="su-left-stat"><strong>107</strong><span>Books</span></div>
+        <div class="su-left-stat-div"></div>
+        <div class="su-left-stat"><strong>8</strong><span>Genres</span></div>
+        <div class="su-left-stat-div"></div>
+        <div class="su-left-stat"><strong>∞</strong><span>Stories</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── RIGHT — FORM CARD ── -->
+  <div class="su-right">
+    <div class="su-card">
+
+      <div class="su-card-header">
+        <h1 class="su-card-title">Create Account</h1>
+        <p class="su-card-sub">Begin your reading journey today.</p>
+      </div>
+
+      <form method="post" class="su-form" id="signup-form">
+
+        <div class="su-field-row">
+          <div class="su-field">
+            <label class="su-label">USERNAME</label>
+            <div class="su-input-wrap">
+              <span class="su-input-icon">👤</span>
+              <input type="text" name="username" placeholder="reader_name"
+                     required minlength="3" maxlength="30" autocomplete="username" />
+            </div>
+          </div>
+        </div>
+
+        <div class="su-field">
+          <label class="su-label">EMAIL ADDRESS</label>
+          <div class="su-input-wrap">
+            <span class="su-input-icon">✉</span>
+            <input type="email" name="email" placeholder="you@email.com"
+                   required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="su-field">
+          <label class="su-label">PASSWORD</label>
+          <div class="su-input-wrap">
+            <span class="su-input-icon">🔑</span>
+            <input type="password" name="password" id="su-pw"
+                   placeholder="Min. 6 characters"
+                   required minlength="6" autocomplete="new-password" />
+            <span class="su-pw-toggle" onclick="togglePassword('su-pw', this)">👁</span>
+          </div>
+          <!-- Strength bar -->
+          <div class="su-strength-bar">
+            <div class="su-strength-fill" id="su-pw-fill"></div>
+          </div>
+          <span class="su-strength-label" id="su-pw-label">Complexity: 6+ chars recommended</span>
+        </div>
+
+        <button type="submit" class="su-btn">
+          Join the Library &nbsp;✦
+        </button>
+
+      </form>
+
+      <p class="su-footer-text">
+        Already a member? <a href="{{ url_for('login') }}">Sign In</a>
+      </p>
+
+      <div class="su-card-footer-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <span>·</span>
+        <a href="{{ url_for('genre_page', genre_name='Fantasy') }}">Fantasy</a>
+        <span>·</span>
+        <a href="{{ url_for('genre_page', genre_name='Romance') }}">Romance</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Password strength for signup page
+const suPw    = document.getElementById('su-pw');
+const suFill  = document.getElementById('su-pw-fill');
+const suLabel = document.getElementById('su-pw-label');
+if (suPw) {
+  suPw.addEventListener('input', () => {
+    const v = suPw.value;
+    let s = 0;
+    if (v.length >= 6)  s++;
+    if (v.length >= 10) s++;
+    if (/[A-Z]/.test(v)) s++;
+    if (/[0-9]/.test(v)) s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    const levels = [
+      {w:'0%',   c:'transparent', l:'Complexity: 6+ chars recommended'},
+      {w:'20%',  c:'#e74c3c',     l:'Too weak'},
+      {w:'40%',  c:'#e67e22',     l:'Weak'},
+      {w:'65%',  c:'#f1c40f',     l:'Fair'},
+      {w:'85%',  c:'#2ecc71',     l:'Strong'},
+      {w:'100%', c:'#27ae60',     l:'Very strong ✓'},
+    ];
+    const lvl = levels[Math.min(s, 5)];
+    suFill.style.width      = lvl.w;
+    suFill.style.background = lvl.c;
+    suLabel.textContent     = lvl.l;
+    suLabel.style.color     = lvl.c === 'transparent' ? '' : lvl.c;
+  });
+}
+
+// 3D book tilt on mouse move
+document.querySelectorAll('.su-book').forEach(book => {
+  book.addEventListener('mousemove', e => {
+    const r    = book.getBoundingClientRect();
+    const dx   = (e.clientX - r.left  - r.width  / 2) / (r.width  / 2);
+    const dy   = (e.clientY - r.top   - r.height / 2) / (r.height / 2);
+    book.querySelector('.su-book-inner').style.transform =
+      `perspective(600px) rotateY(${dx * 20}deg) rotateX(${-dy * 15}deg) translateZ(20px) scale(1.06)`;
+    book.querySelector('.su-book-shadow').style.transform =
+      `translateX(${dx * 12}px) translateY(${8 + dy * 6}px) scaleX(${0.8 + Math.abs(dx) * 0.1})`;
+  });
+  book.addEventListener('mouseleave', () => {
+    const inner  = book.querySelector('.su-book-inner');
+    const shadow = book.querySelector('.su-book-shadow');
+    const i      = parseInt(book.style.getPropertyValue('--book-i'));
+    const rots   = [-8, 0, 8];
+    inner.style.transform  = `perspective(600px) rotateY(${rots[i] || 0}deg) rotateX(0deg) translateZ(0) scale(1)`;
+    shadow.style.transform = `translateX(0) translateY(8px) scaleX(0.8)`;
+  });
+});
+</script>
+
+{% endblock %}

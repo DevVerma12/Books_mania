@@ -1,0 +1,28 @@
+<a href="{{ url_for('book_detail', book_id=book.id) }}" class="book-card">
+  <div class="card-cover" style="background:{{ book.cover_color }}">
+    <img src="{{ book.cover_url }}"
+         alt="{{ book.title }} cover"
+         class="cover-img"
+         onerror="this.style.display='none'" />
+    <div class="cover-inner">
+      <p class="cover-title">{{ book.title }}</p>
+      <p class="cover-author">{{ book.author }}</p>
+    </div>
+    <div class="cover-rating">★ {{ book.rating }}</div>
+  </div>
+  <div class="card-body">
+    <span class="card-genre">{{ book.genre }}</span>
+    <h3 class="card-title">{{ book.title }}</h3>
+    <p class="card-author">{{ book.author }}</p>
+    <p class="card-desc">{{ book.description[:100] }}…</p>
+    <div class="card-meta">
+      <div class="card-stars">
+        {% for i in range(1,6) %}
+          <span class="{{ 'star-on' if i <= book.rating|int else 'star-off' }}">★</span>
+        {% endfor %}
+        <span class="rating-val">{{ book.rating }}</span>
+      </div>
+      <span class="card-year">{{ book.year }}</span>
+    </div>
+  </div>
+</a>

@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block title %}Login — Bookshelf{% endblock %}
+
+{% block content %}
+<!-- Load Tailwind + Material Icons exactly as Stitch used them -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode:"class",
+  theme:{
+    extend:{
+      colors:{
+        "primary-container":"#d49638","primary":"#fdba58","primary-fixed-dim":"#fdba58",
+        "on-primary-fixed":"#291800","on-primary-container":"#503200",
+        "surface":"#131313","background":"#131313","surface-container-lowest":"#0e0e0e",
+        "on-surface":"#e5e2e1","on-surface-variant":"#d5c4b1",
+        "outline":"#9e8e7d","outline-variant":"#514536",
+        "tertiary-fixed":"#cce5ff","on-secondary-fixed":"#141c26",
+        "on-secondary-fixed-variant":"#3f4752","on-tertiary-container":"#003c5d",
+        "secondary-container":"#424a55"
+      },
+      fontFamily:{
+        "display-lg":["Newsreader"],"headline-md":["Newsreader"],
+        "body-md":["Inter"],"title-sm":["Inter"],"label-caps":["Inter"]
+      },
+      fontSize:{
+        "display-lg":["48px",{lineHeight:"1.1",letterSpacing:"-0.02em",fontWeight:"600"}],
+        "title-sm":["18px",{lineHeight:"1.5",letterSpacing:"0.01em",fontWeight:"600"}],
+        "label-caps":["12px",{lineHeight:"1",letterSpacing:"0.1em",fontWeight:"700"}],
+        "body-md":["16px",{lineHeight:"1.6",fontWeight:"400"}]
+      }
+    }
+  }
+}
+</script>
+<style>
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24}
+.library-glow-animation{transition:all 1.2s cubic-bezier(0.4,0,0.2,1)}
+.library-container:hover .library-glow-animation{filter:drop-shadow(0 0 35px rgba(212,150,56,0.25));transform:scale(1.02)}
+.dynamic-quote{opacity:0;transform:translateY(20px);transition:all 1s cubic-bezier(0.4,0,0.2,1)}
+.library-container:hover .dynamic-quote{opacity:1;transform:translateY(0)}
+.interactive-brand{display:inline-flex;align-items:center;gap:.75rem;transition:transform .25s ease,filter .25s ease}
+.interactive-brand:hover{transform:translateY(-2px) scale(1.02);filter:drop-shadow(0 18px 30px rgba(253,186,88,.25))}
+.interactive-brand:hover .su-brand-icon{transform:rotate(-10deg) scale(1.2)}
+.su-brand-icon{font-size:2rem;transition:transform .35s ease}
+.login-tip-card{border:1px solid rgba(253,186,88,.16);background:rgba(255,255,255,.04);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);padding:1rem 1.15rem;border-radius:1.25rem;transition:transform .3s ease,border-color .3s ease;margin-top:1.5rem}
+.login-tip-card:hover{transform:translateY(-4px);border-color:rgba(253,186,88,.32)}
+.login-tip-card-label{color:#fdba58;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase}
+.login-tip-text{color:#e5e2e1;font-size:.95rem;line-height:1.6;margin-top:.55rem}
+.login-tip-note{color:#c7c2bb;font-size:.78rem;margin-top:.75rem}
+.login-counters{gap:1rem;padding-top:1.6rem;display:flex;justify-content:space-between}
+.login-counter{display:flex;flex-direction:column;gap:.35rem}
+.login-counter-num{font-size:2rem;font-weight:700;color:#fdba58;transition:color .3s ease}
+.login-input-group:focus-within input{box-shadow:0 0 0 3px rgba(253,186,88,.18)}
+.login-input-group:focus-within .material-symbols-outlined{color:#fdba58}
+.left-ambient{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.left-ambient::before{content:'';position:absolute;top:10%;left:8%;width:220px;height:220px;background:radial-gradient(circle,rgba(253,186,88,.28),transparent 58%);filter:blur(75px);}
+.left-ambient::after{content:'';position:absolute;bottom:12%;right:14%;width:180px;height:180px;background:radial-gradient(circle,rgba(212,150,56,.18),transparent 55%);filter:blur(70px);}
+/* Hide navbar on this page */
+.navbar { display: none !important; }
+.flash-container { top: 1rem; }
+</style>
+
+<div class="dark">
+<main class="flex w-full" style="min-height:100vh">
+
+  <!-- ── LEFT: FORM ── -->
+  <section class="w-full md:w-[45%] lg:w-[40%] xl:w-[35%] bg-surface flex flex-col p-10 z-20 shadow-2xl relative border-r border-outline-variant/30">
+    <div class="left-ambient"></div>
+
+    <!-- Back link -->
+    <div class="flex flex-col gap-12">
+      <nav>
+        <a class="flex items-center gap-2 group text-on-surface-variant hover:text-primary transition-colors duration-300"
+           href="{{ url_for('index') }}">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+          <span class="font-title-sm text-[14px]">Back to Bookshelf</span>
+        </a>
+      </nav>
+      <!-- Brand -->
+      <div class="su-brand interactive-brand">
+        <span class="su-brand-icon">📚</span>
+        <span class="su-brand-name">Bookshelf</span>
+      </div>
+    </div>
+
+    <!-- Welcome -->
+    <div class="mt-6 flex flex-col gap-3">
+      <h1 class="font-display-lg text-display-lg text-on-surface leading-tight">Welcome back</h1>
+      <p class="font-body-md text-on-surface-variant max-w-[320px]">Log in to your shelf and pick up where you left off.</p>
+    </div>
+
+    <div class="login-tip-card">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="login-tip-card-label">Tip of the day</p>
+          <p class="login-tip-text" id="login-tip-text">Start with a single chapter — consistency beats speed.</p>
+        </div>
+        <span class="material-symbols-outlined text-primary text-3xl">lightbulb</span>
+      </div>
+      <p class="login-tip-note">Hover here for a fresh reading insight.</p>
+    </div>
+
+    <!-- Form — Flask POST, autocomplete blocked -->
+    <form class="mt-6 flex flex-col gap-6" method="post"
+          action="{{ url_for('login') }}" autocomplete="off">
+      <!-- Honeypot fields to confuse browser autofill -->
+      <input type="text"     style="display:none;position:absolute;left:-9999px" tabindex="-1" />
+      <input type="password" style="display:none;position:absolute;left:-9999px" tabindex="-1" />
+
+      <!-- Username -->
+      <div class="flex flex-col gap-2 login-input-group">
+        <label class="font-label-caps text-label-caps text-outline uppercase">Email or Username</label>
+        <div class="relative group">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-secondary-fixed-variant group-focus-within:text-on-tertiary-container transition-colors">person</span>
+          <input class="w-full h-14 pl-12 pr-4 bg-tertiary-fixed rounded-xl border-none text-on-secondary-fixed placeholder:text-on-secondary-fixed-variant focus:ring-2 focus:ring-primary-container transition-all outline-none"
+                 placeholder="name@email.com"
+                 type="text"
+                 name="identifier"
+                 autocomplete="off"
+                 spellcheck="false"
+                 required />
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="flex flex-col gap-2 login-input-group">
+        <div class="flex justify-between items-center">
+          <label class="font-label-caps text-label-caps text-outline uppercase">Password</label>
+          <a class="font-label-caps text-[10px] text-primary hover:underline" href="#">Forgot?</a>
+        </div>
+        <div class="relative group">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-secondary-fixed-variant group-focus-within:text-on-tertiary-container transition-colors">lock</span>
+          <input class="w-full h-14 pl-12 pr-4 bg-tertiary-fixed rounded-xl border-none text-on-secondary-fixed placeholder:text-on-secondary-fixed-variant focus:ring-2 focus:ring-primary-container transition-all outline-none"
+                 placeholder="••••••••"
+                 type="password"
+                 name="password"
+                 id="login-pw"
+                 autocomplete="new-password"
+                 required />
+          <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-secondary-fixed-variant cursor-pointer hover:text-primary transition-colors"
+                onclick="togglePassword('login-pw', this)">visibility</span>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button class="mt-4 w-full h-14 bg-gradient-to-r from-[#fdba58] to-[#d49638] text-on-primary-fixed font-title-sm rounded-[1rem] flex items-center justify-center gap-2 hover:from-[#ffe08d] hover:to-[#c57c1f] active:-translate-y-0.5 active:scale-[0.98] transition-all shadow-[0_20px_45px_rgba(253,186,88,0.24)] hover:shadow-[0_28px_50px_rgba(253,186,88,0.32)] ring-1 ring-primary-container/20"
+              type="submit">
+        Log In
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+
+      <!-- Divider -->
+      <div class="flex flex-col items-center gap-4 py-2">
+        <div class="flex items-center gap-4 w-full">
+          <div class="h-px flex-1 bg-outline-variant"></div>
+          <span class="font-label-caps text-outline text-[11px] whitespace-nowrap">OR</span>
+          <div class="h-px flex-1 bg-outline-variant"></div>
+        </div>
+        <p class="font-body-md text-on-surface-variant text-center max-w-[300px]">
+          New reader?
+          <a class="text-primary hover:text-[#ffe08d] hover:underline font-semibold"
+             href="{{ url_for('signup') }}">Create one free</a>
+        </p>
+      </div>
+    </form>
+
+    <!-- Stats footer -->
+    <div class="mt-auto pt-6 border-t border-outline-variant login-counters">
+      <div class="login-counter">
+        <span class="login-counter-num" data-target="107">0</span>
+        <span class="font-label-caps text-outline text-[10px] uppercase tracking-[0.2em]">Curated Volumes</span>
+      </div>
+      <div class="login-counter text-right">
+        <span class="login-counter-num" data-target="8">0</span>
+        <span class="font-label-caps text-outline text-[10px] uppercase tracking-[0.2em]">Genres</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── RIGHT: LIBRARY IMAGE + QUOTE ── -->
+  <section class="hidden md:flex flex-1 bg-surface-container-lowest relative overflow-hidden flex-col items-center justify-center p-6 library-container cursor-default">
+
+    <!-- Background glow -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] bg-primary-container/5 rounded-full blur-[140px] pointer-events-none"></div>
+
+    <!-- Library image + quote -->
+    <div class="relative z-10 flex flex-col items-center justify-center w-full max-w-5xl">
+
+      <div class="library-glow-animation w-full max-w-[480px] aspect-square flex items-center justify-center mb-12">
+        <img alt="Cinematic digital painting of a girl reading in a grand gothic library"
+             class="w-full h-full object-cover rounded-2xl shadow-2xl ring-1 ring-primary-container/20"
+             src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMseb1xRS6orx8GRuM4AEhxjTFkocPlzl3Lx1dGzxfmdOdj-GcPAvRaUBoIi53xydflXzCoUJHRH5IpKZScLS2Z4d-wumqyUjI_hge-saIDHN72YdMtBG59vEKq4pj0bUoWtrhsTb3bkSdimnuiCaSple3eMDWs3s8kQyOIE1Oa_SK7-PUEkOzPpMPG67gmK5CcRFeu9VJ9qLWtOO5RbN8213z84BtUZDHNKmUI6O606F_LOljWKdBXymsyzIFGUW8h_wtAQD_xAv_"
+             onerror="this.src=''; this.parentElement.style.background='linear-gradient(135deg,#1a1208,#2a1d0a)'; this.style.display='none';" />
+      </div>
+
+      <!-- Rotating quote on hover -->
+      <div class="dynamic-quote text-center max-w-2xl min-h-[140px] flex flex-col items-center px-6">
+        <p class="font-display-lg italic text-[26px] text-primary-container leading-relaxed mb-4" id="quote-text">
+          "A reader lives a thousand lives before he dies."
+        </p>
+        <div class="h-px w-24 bg-primary-container/30 mb-4"></div>
+        <p class="font-label-caps text-outline tracking-[0.3em] text-[12px] uppercase" id="quote-author">
+          — George R.R. Martin
+        </p>
+      </div>
+    </div>
+
+    <script>
+    const quotes = [
+      {text:'"A reader lives a thousand lives before he dies."', author:"— George R.R. Martin"},
+      {text:'"Books are the mirrors of the soul."', author:"— Virginia Woolf"},
+      {text:'"We read to know we are not alone."', author:"— C.S. Lewis"},
+      {text:'"A room without books is like a body without a soul."', author:"— Marcus Tullius Cicero"},
+      {text:'"Not all those who wander are lost — but readers always find their way."', author:"— J.R.R. Tolkien"},
+      {text:'"The more that you read, the more things you will know."', author:"— Dr. Seuss"},
+      {text:'"Everything in the world exists in order to end up in a book."', author:"— Stéphane Mallarmé"}
+    ];
+    const libEl     = document.querySelector('.library-container');
+    const quoteTxt  = document.getElementById('quote-text');
+    const quoteAuth = document.getElementById('quote-author');
+    if(libEl){
+      libEl.addEventListener('mouseenter', () => {
+        const q = quotes[Math.floor(Math.random() * quotes.length)];
+        quoteTxt.innerText  = q.text;
+        quoteAuth.innerText = q.author;
+      });
+    }
+
+    const tips = [
+      'Start with a single chapter — consistency beats speed.',
+      'Pair a new book with a warm drink for a more memorable reading ritual.',
+      'Bookmark one idea each day and revisit it later.',
+      'Read a little before bed to make evenings feel calmer.',
+      'Swap genres once a month to keep your shelf fresh.'
+    ];
+    const tipText = document.getElementById('login-tip-text');
+    const tipCard = document.querySelector('.login-tip-card');
+    let tipIndex = 0;
+    if(tipCard && tipText){
+      tipCard.addEventListener('mouseenter', () => {
+        tipIndex = (tipIndex + 1) % tips.length;
+        tipText.textContent = tips[tipIndex];
+      });
+    }
+
+    const counters = document.querySelectorAll('.login-counter-num');
+    const animateCounter = (el) => {
+      const target = Number(el.dataset.target) || 0;
+      let current = 0;
+      const step = Math.max(1, Math.floor(target / 35));
+      const interval = window.setInterval(() => {
+        current += step;
+        if(current >= target){
+          current = target;
+          window.clearInterval(interval);
+        }
+        el.textContent = current;
+      }, 18);
+    };
+    counters.forEach(animateCounter);
+
+    // Clear autofill on load
+    window.addEventListener('load', () => {
+      document.querySelectorAll('form input').forEach(i => { if(!i.name || i.type==='hidden') return; i.value=''; });
+    });
+    </script>
+
+  </section>
+
+</main>
+</div>
+{% endblock %}

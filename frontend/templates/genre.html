@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ genre }} Books — Bookshelf{% endblock %}
+
+{% block content %}
+<div class="genre-page">
+  <div class="genre-hero">
+    <div class="genre-hero-content">
+      <p class="genre-eyebrow">Genre</p>
+      <h1 class="genre-title">{{ genre }}</h1>
+      <p class="genre-count">{{ books|length }} books</p>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <form method="get" class="filter-form">
+      <div class="filter-group">
+        <label>Sort by</label>
+        <select name="sort" onchange="this.form.submit()">
+          <option value="rating" {{ 'selected' if sort == 'rating' }}>Rating</option>
+          <option value="year"   {{ 'selected' if sort == 'year'   }}>Newest</option>
+          <option value="title"  {{ 'selected' if sort == 'title'  }}>A–Z</option>
+        </select>
+      </div>
+    </form>
+    <div class="genre-pills">
+      {% for g in genres %}
+      <a href="{{ url_for('genre_page', genre_name=g) }}"
+         class="genre-pill {{ 'active' if g == genre }}">{{ g }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="book-grid book-grid-lg">
+    {% for book in books %}
+    {% include "partials/book_card.html" %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

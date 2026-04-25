@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }}'s Shelf — Bookshelf{% endblock %}
+
+{% block content %}
+<div class="pf-page">
+
+  <!-- ── HERO — centered like iARCHIVE ── -->
+  <div class="pf-hero">
+    <div class="pf-hero-inner">
+      <div class="pf-hero-card">
+        <div class="pf-hero-glow"></div>
+        <div class="pf-avatar-box">
+          <span class="pf-avatar-letter">{{ user.username[0].upper() }}</span>
+        </div>
+        <div class="pf-hero-copy">
+          <h1 class="pf-username">{{ user.username }}</h1>
+          <div class="pf-since">Member since {{ user.created_at[:10] }}
+            {% if fav_genre %} · {{ fav_genre }}{% endif %}
+          </div>
+
+          {% if user.bio %}
+          <p class="pf-bio">{{ user.bio }}</p>
+          {% else %}
+          <p class="pf-bio pf-bio-empty">Collector of great reads. Member since {{ user.created_at[:4] }}.</p>
+          {% endif %}
+
+          <div class="pf-chip-list">
+            <span class="pf-chip">Self-Help Reader</span>
+            <span class="pf-chip">Quiet Achiever</span>
+            <span class="pf-chip">{{ user.reading_goal or 12 }}-Book Goal</span>
+          </div>
+
+          <button class="pf-edit-btn" onclick="togglePfEdit()">✏️ &nbsp;Edit Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EDIT PANEL (slides down) ── -->
+  <div class="pf-edit-panel" id="pf-edit-panel">
+    <div class="pf-edit-inner">
+      <h3 class="pf-edit-title">Edit Profile</h3>
+      <form method="post" action="{{ url_for('update_profile') }}" class="pf-edit-form">
+        <div class="pf-edit-field">
+          <label>Bio</label>
+          <textarea name="bio" rows="3" placeholder="Tell readers about yourself…">{{ user.bio or '' }}</textarea>
+        </div>
+        <div class="pf-edit-field">
+          <label>Yearly Reading Goal</label>
+          <input type="number" name="reading_goal"
+                 value="{{ user.reading_goal or 12 }}" min="1" max="365" />
+        </div>
+        <div class="pf-edit-actions">
+          <button type="submit" class="btn-primary">Save Changes</button>
+          <button type="button" class="btn-secondary" onclick="togglePfEdit()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── STAT CARDS — 4 in a row ── -->
+  <div class="pf-stats">
+    <div class="pf-stat-card">
+      <div class="pf-stat-icon">📝</div>
+      <div class="pf-stat-num counter" data-target="{{ review_books|length }}">0</div>
+      <div class="pf-stat-label">REVIEWS GIVEN</div>
+    </div>
+    <div class="pf-stat-card">
+      <div class="pf-stat-icon">✅</div>
+      <div class="pf-stat-num counter" data-target="{{ finished_count }}">0</div>
+      <div class="pf-stat-label">BOOKS FINISHED</div>
+    </div>
+    <div class="pf-stat-card">
+      <div class="pf-stat-icon">🔖</div>
+      <div class="pf-stat-num counter" data-target="{{ read_later_books|length }}">0</div>
+      <div class="pf-stat-label">READ LATER</div>
+    </div>
+    <div class="pf-stat-card">
+      <div class="pf-stat-icon">⭐</div>
+      <div class="pf-stat-num">{{ avg_rating or 0 }}</div>
+      <div class="pf-stat-label">AVG RATING GIVEN</div>
+    </div>
+  </div>
+
+  <!-- ── READING GOAL ── -->
+  {% if user.reading_goal %}
+  {% set pct = [(finished_count / user.reading_goal * 100), 100]|min %}
+  <div class="pf-goal-wrap">
+    <div class="pf-goal-card">
+      <div class="pf-goal-left">
+        <div class="pf-goal-title">
+          <span class="pf-goal-icon">📖</span>
+          <span>2026 Reading Goal</span>
+        </div>
+        <p class="pf-goal-sub">An intentional journey through {{ user.reading_goal }} new volumes.</p>
+        <div class="pf-goal-fraction">
+          <span class="pf-goal-done">{{ finished_count }} / {{ user.reading_goal }}</span>
+        </div>
+        <div class="pf-goal-stats">
+          <div class="pf-goal-stat">
+            <span>{{ finished_count }}</span>
+            <small>Books completed</small>
+          </div>
+          <div class="pf-goal-stat">
+            <span>{{ user.reading_goal - finished_count if user.reading_goal > finished_count else 0 }}</span>
+            <small>Books left</small>
+          </div>
+          <div class="pf-goal-stat">
+            <span>{{ reading_streak }}</span>
+            <small>Current reading streak</small>
+          </div>
+        </div>
+        <p class="pf-goal-highlight">{{ user.reading_goal - finished_count if user.reading_goal > finished_count else 0 }} BOOKS LEFT</p>
+        <div class="pf-goal-track">
+          <div class="pf-goal-fill" style="--gpct: {{ pct }}%"></div>
+        </div>
+        <div class="pf-goal-labels">
+          <span>The beginning</span>
+          <span>Halfway mark</span>
+          <span>Goal unlocked</span>
+        </div>
+      </div>
+      <div class="pf-goal-pct-display">{{ pct|int }}%</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── TABS ── -->
+  <div class="pf-tabs-wrap">
+    <div class="pf-tabs">
+      <button class="pf-tab active" id="tab-reviews-btn"
+              onclick="pfSwitchTab('reviews', this)">
+        📝 My Reviews
+        <span class="pf-tab-badge">{{ review_books|length }}</span>
+      </button>
+      <button class="pf-tab" id="tab-readlater-btn"
+              onclick="pfSwitchTab('readlater', this)">
+        🔖 Read Later
+        <span class="pf-tab-badge">{{ read_later_books|length }}</span>
+      </button>
+      <button class="pf-tab" id="tab-finished-btn"
+              onclick="pfSwitchTab('finished', this)">
+        ✔️ Finished
+        <span class="pf-tab-badge">{{ finished_count }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── REVIEWS TAB ── -->
+  <div class="pf-content" id="pf-tab-reviews">
+    {% if review_books %}
+    <div class="pf-section-header">
+      <h2 class="pf-section-title">Reviewed</h2>
+      <span class="pf-section-count">{{ review_books|length }} book{{ 's' if review_books|length != 1 }}</span>
+    </div>
+    <div class="pf-reviews-list">
+      {% for item in review_books %}
+      {% set book = item.book %}
+      {% set r    = item.r %}
+      <div class="pf-review-row">
+        <!-- Cover -->
+        <a href="{{ url_for('book_detail', book_id=book.id) }}" class="pf-rr-cover"
+           style="background:{{ book.cover_color }}">
+          <img src="{{ book.cover_url }}" alt="{{ book.title }}"
+               onerror="this.style.display='none'" />
+        </a>
+        <!-- Info -->
+        <div class="pf-rr-body">
+          <div class="pf-rr-top">
+            <div>
+              <a href="{{ url_for('book_detail', book_id=book.id) }}" class="pf-rr-title">{{ book.title }}</a>
+              <p class="pf-rr-author">{{ book.author }}</p>
+              <span class="pf-rr-genre">{{ book.genre }}</span>
+            </div>
+            <div class="pf-rr-stars">
+              {% for i in range(1,6) %}
+              <span class="{{ 'pf-star-on' if i <= r.rating else 'pf-star-off' }}">★</span>
+              {% endfor %}
+              <span class="pf-rr-score">{{ r.rating }}/5</span>
+            </div>
+          </div>
+          {% if r.body %}
+          <p class="pf-rr-text">"{{ r.body }}"</p>
+          {% endif %}
+          <p class="pf-rr-date">Reviewed {{ r.created_at[:10] }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="pf-empty">
+      <div class="pf-empty-icon">📝</div>
+      <h3>No reviews yet</h3>
+      <p>Start reading and share your thoughts!</p>
+      <a href="{{ url_for('index') }}" class="btn-primary">Discover Books</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── READ LATER TAB ── -->
+  <div class="pf-content" id="pf-tab-readlater" style="display:none">
+    {% if read_later_books %}
+    <div class="pf-section-header">
+      <h2 class="pf-section-title">Read Later</h2>
+      <span class="pf-section-count">{{ read_later_books|length }} book{{ 's' if read_later_books|length != 1 }}</span>
+    </div>
+    <div class="book-grid">
+      {% for item in read_later_books %}
+      {% set book = item.book %}
+      <div class="book-card-wrap">
+        {% include "partials/book_card.html" %}
+        <form method="post" action="{{ url_for('remove_read_later', book_id=book.id) }}"
+              class="remove-rl-form">
+          <button type="submit" class="btn-remove-rl">✕ Remove</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="pf-empty">
+      <div class="pf-empty-icon">🔖</div>
+      <h3>Your Read Later list is empty</h3>
+      <p>Save books you want to read without missing them!</p>
+      <a href="{{ url_for('index') }}" class="btn-primary">Find Books to Save</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── FINISHED TAB ── -->
+  <div class="pf-content" id="pf-tab-finished" style="display:none">
+    {% if finished_books %}
+    <div class="pf-section-header">
+      <h2 class="pf-section-title">Finished</h2>
+      <span class="pf-section-count">{{ finished_books|length }} book{{ 's' if finished_books|length != 1 }}</span>
+    </div>
+    <div class="book-grid">
+      {% for book in finished_books %}
+      <div class="book-card-wrap">
+        {% include "partials/book_card.html" %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="pf-empty">
+      <div class="pf-empty-icon">✔️</div>
+      <h3>No finished books yet</h3>
+      <p>Mark books as finished to build your reading legacy.</p>
+      <a href="{{ url_for('index') }}" class="btn-primary">Explore Titles</a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+function togglePfEdit() {
+  const panel = document.getElementById('pf-edit-panel');
+  panel.classList.toggle('open');
+  if(panel.classList.contains('open'))
+    panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function pfSwitchTab(name, btn) {
+  document.querySelectorAll('.pf-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.pf-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('pf-tab-' + name).style.display = 'block';
+  btn.classList.add('active');
+}
+
+// Animate counters
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el = entry.target;
+    const target = parseInt(el.dataset.target) || 0;
+    if (target === 0) { el.textContent = '0'; return; }
+    let cur = 0;
+    const step = Math.max(1, Math.floor(target / 40));
+    const t = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = cur;
+      if (cur >= target) clearInterval(t);
+    }, 28);
+    counterObs.unobserve(el);
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.counter').forEach(el => counterObs.observe(el));
+</script>
+
+{% endblock %}

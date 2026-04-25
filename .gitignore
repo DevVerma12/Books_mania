@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Environment variables
+.env
+*.env
+
+# Database (keep the folder, ignore the db file)
+backend/database/bookshelf.db
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Flask
+instance/
+*.log
+
+# Pytest
+.pytest_cache/
+htmlcov/
+.coverage
